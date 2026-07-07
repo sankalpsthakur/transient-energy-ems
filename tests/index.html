@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transient Energy — EnMS self-test</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1114'/%3E%3Cpath d='M8 8h16v4H18v12h-4V12H8z' fill='%2357B584'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0E1114; --panel:#161B20; --line:#232B33; --txt:#E7EBEE; --mut:#939EA9; --dim:#5F6B76; --acc:#E8833A; --grn:#57B584; --red:#D95F5F; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:ui-monospace,'SF Mono','IBM Plex Mono',monospace; font-size:12px; }
+  header { padding:18px 22px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header .t { font-size:14px; font-weight:600; letter-spacing:0.12em; }
+  header .s { color:var(--dim); font-size:10px; letter-spacing:0.08em; }
+  #summary { margin-left:auto; font-size:12px; font-weight:600; letter-spacing:0.08em; padding:6px 12px; border-radius:4px; border:1px solid var(--line); }
+  #summary.pass { color:var(--grn); border-color:#2A3B33; }
+  #summary.fail { color:var(--red); border-color:#4A2A2A; }
+  main { display:grid; grid-template-columns: 1fr 620px; gap:0; height:calc(100vh - 58px); }
+  #results { overflow-y:auto; padding:14px 22px; }
+  .suite { margin-bottom:18px; }
+  .suite h2 { font-size:10px; letter-spacing:0.16em; color:var(--acc); margin:0 0 8px; }
+  .case { display:flex; gap:10px; padding:5px 0; border-bottom:1px solid #161B20; align-items:baseline; }
+  .case .st { width:38px; flex-shrink:0; font-weight:600; }
+  .case.pass .st { color:var(--grn); }
+  .case.fail .st { color:var(--red); }
+  .case .nm { color:var(--mut); }
+  .case .err { color:var(--red); font-size:10.5px; margin-left:8px; }
+  aside { border-left:1px solid var(--line); display:flex; flex-direction:column; }
+  aside .cap { padding:8px 14px; color:var(--dim); font-size:10px; letter-spacing:0.1em; border-bottom:1px solid var(--line); }
+  iframe { flex:1; width:100%; border:0; background:#0E1114; }
+</style>
+</head>
+<body>
+<header>
+  <span class="t">TRANSIENT ENERGY · SELF-TEST</span>
+  <span class="s">unit · ui-component · integration · e2e journeys — zero dependencies, runs where the app runs</span>
+  <span id="summary" data-test="summary">RUNNING…</span>
+</header>
+<main>
+  <div id="results" data-test="results"></div>
+  <aside>
+    <div class="cap">APP UNDER TEST (live iframe)</div>
+    <iframe id="app-frame" title="app under test"></iframe>
+  </aside>
+</main>
+<script src="runner.js"></script>
+</body>
+</html>

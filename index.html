@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transient Energy — EnMS · Nordhaven</title>
+<meta name="description" content="Transient Energy EnMS prototype — ISO 50001 energy management loop for the Nordhaven process site. Static demo, fictional data, no backend.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1114'/%3E%3Cpath d='M8 8h16v4H18v12h-4V12H8z' fill='%23E8833A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside class="rail">
+    <div class="rail-logo">
+      <div class="l1">TRANSIENT</div>
+      <div class="l2">ENERGY</div>
+    </div>
+    <nav id="nav" aria-label="Screens"></nav>
+    <div class="rail-foot">
+      <div>NORDHAVEN PROCESS SITE<br>EnMS · ISO 50001<br>DATA: OPC UA + PI · READ-ONLY</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="site">NORDHAVEN PROCESS SITE · NL</span>
+      <span class="spacer"></span>
+      <span class="chip" data-test="range-chip">LAST 30 DAYS</span>
+      <span class="chip mode" data-test="mode-chip"><span class="dot"></span>MODE · OBSERVE</span>
+      <button class="chip clickable" id="econ-chip" data-test="econ-chip" aria-haspopup="true"></button>
+      <div class="popover" id="econ-popover" data-test="econ-popover">
+        <div class="t">ECONOMIC ASSUMPTIONS</div>
+        <div class="field">
+          <label for="econ-gas">GAS PRICE · $/MWh · 10–80</label>
+          <input id="econ-gas" data-test="econ-gas" type="number" min="10" max="80" step="1">
+        </div>
+        <div class="field">
+          <label for="econ-elec">ELECTRICITY PRICE · $/MWh · 40–250</label>
+          <input id="econ-elec" data-test="econ-elec" type="number" min="40" max="250" step="1">
+        </div>
+        <div class="field">
+          <label for="econ-hours">OPERATING HOURS · h/yr · 4000–8760</label>
+          <input id="econ-hours" data-test="econ-hours" type="number" min="4000" max="8760" step="10">
+        </div>
+        <div class="actions">
+          <button class="btn" id="econ-reset" data-test="econ-reset">RESET DEFAULTS</button>
+          <button class="btn primary" id="econ-apply" data-test="econ-apply">APPLY</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="screen" id="screen-balance" data-screen="balance" aria-label="Energy Balance"></section>
+      <section class="screen" id="screen-hotspots" data-screen="hotspots" aria-label="Hotspots"></section>
+      <section class="screen" id="screen-opportunities" data-screen="opportunities" aria-label="Opportunities"></section>
+      <section class="screen" id="screen-tracking" data-screen="tracking" aria-label="Tracking and M&amp;V"></section>
+      <section class="screen" id="screen-simulate" data-screen="simulate" aria-label="Simulate"></section>
+      <section class="screen" id="screen-benchmark" data-screen="benchmark" aria-label="Benchmark and Carbon"></section>
+      <section class="screen" id="screen-report" data-screen="report" aria-label="Reporting"></section>
+      <section class="screen" id="screen-connectors" data-screen="connectors" aria-label="Connectors"></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" data-test="modal-overlay">
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast-wrap" id="toasts" data-test="toasts" aria-live="polite"></div>
+
+<noscript>
+  <div style="padding:40px;font-family:monospace;color:#E7EBEE;">
+    TRANSIENT ENERGY — this prototype runs entirely in your browser and requires JavaScript.
+  </div>
+</noscript>
+
+<script src="app.js" defer></script>
+</body>
+</html>

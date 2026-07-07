@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: transient-energy-ems
+    runtime: static
+    staticPublishPath: .
+    autoDeployTrigger: commit
