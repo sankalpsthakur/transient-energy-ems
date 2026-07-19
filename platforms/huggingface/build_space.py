@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-ARTIFACT_VERSION = "0.1.0-rc.1"
+ARTIFACT_VERSION = "0.1.0-rc.2"
 REPO_ID = "sankalpsthakur/transient-energy-ems"
 OWNED_MARKER = ".owned-hf-space-package-v1"
 SOURCE_FILES = (
@@ -106,7 +106,8 @@ def build(repo_root: Path, output_dir: Path) -> dict:
         "network_required": False,
         "backend_present": False,
         "operational_write_capability": "absent",
-        "claim_boundary": "fictional_read_only_workflow_prototype_not_deployment_savings_or_conformity",
+        "control_fixture": "browser_local_simulation_only",
+        "claim_boundary": "fictional_disconnected_workflow_not_plant_control_deployment_savings_or_conformity",
         "files": files,
         "state": "private_package_candidate",
         "publication_state_inferred": False,

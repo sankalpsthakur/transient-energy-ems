@@ -34,6 +34,7 @@ class SpacePackageTests(unittest.TestCase):
                 )
             self.assertEqual(first_manifest["network_required"], False)
             self.assertEqual(first_manifest["operational_write_capability"], "absent")
+            self.assertEqual(first_manifest["control_fixture"], "browser_local_simulation_only")
             self.assertEqual(first_manifest["state"], "private_package_candidate")
             self.assertEqual(first_manifest["publication_state_inferred"], False)
 
