@@ -3,7 +3,7 @@
 ISO 50001 energy management for the (fictional) Nordhaven process site.
 Eight screens, one loop: **measure → localize → propose → approve → implement → verify → re-baseline**.
 
-Static. Serverless. Zero dependencies. All data fictional and embedded; all state in the visitor's own browser.
+Static. Serverless. Zero runtime dependencies. All data fictional and embedded; all state in the visitor's own browser. The live interface carries a permanent fictional/read-only boundary.
 
 **Live**: https://transient-energy-ems.onrender.com
 **Self-test**: https://transient-energy-ems.onrender.com/tests/
@@ -32,7 +32,7 @@ Any static server from the repo root:
 ```
 python3 -m http.server 8080
 # → http://localhost:8080          the app
-# → http://localhost:8080/tests/   the self-test suite (46 tests)
+# → http://localhost:8080/tests/   the self-test suite (47 tests)
 ```
 
 No build. No install.
@@ -52,10 +52,14 @@ styles.css    design tokens + components + print isolation for the report
 app.js        data · store · calc · renderers · router  (window.EMS)
 tests/        zero-dependency test harness
 render.yaml   Render static-site blueprint
+platforms/    deterministic platform packaging and cards
+LICENSE       Apache-2.0 license
+THIRD_PARTY_NOTICES.md  dependency and asset boundary
 ```
 
 ## Notes
 
 - Fictional site, fictional data. Read-only by design — the "governed write path" is copy, not code.
+- The deployable app uses system font fallbacks and loads no third-party runtime code, fonts, analytics, or assets.
 - Design source: `Transient Energy.dc.html` (requires the dc-runtime harness; kept for reference).
 - Spec chain (PRD → design → tasks → gates) managed in Ceetrix, story 1.

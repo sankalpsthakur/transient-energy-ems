@@ -89,7 +89,7 @@ const STATUS = {
   validated: { l: 'VALIDATED', c: '#6AA5D8' },
   approved: { l: 'APPROVED', c: '#D9A441' },
   implementing: { l: 'IMPLEMENTING', c: '#E8833A' },
-  verified: { l: 'VERIFIED', c: '#57B584' }
+  verified: { l: 'SIMULATED VERIFIED', c: '#57B584' }
 };
 
 const LEVERS = [
@@ -101,37 +101,37 @@ const LEVERS = [
 const SIM_BASE = { hp: 9.5, o2: 4.8, cap: 7.2, cond: 42 };
 
 const CONNECTORS = [
-  { id: 'c1', name: 'DCS — OPC UA', vendor: 'Yokogawa CENTUM VP · dcs-gw-01', kind: 'DCS / SCADA', status: 'LIVE',
+  { id: 'c1', name: 'DCS — OPC UA', vendor: 'Yokogawa CENTUM VP · dcs-gw-01', kind: 'DCS / SCADA', status: 'SIMULATED',
     points: '41,208 tags', fresh: '1.2 s', dir: 'READ · WRITES ONLY VIA GOVERNED PROXY',
     desc: 'Primary process data path. Subscriptions with per-tag deadband from the asset model; quality codes carried end-to-end; supervised reconnect with gap markers.',
     cfg: [['ENDPOINT', 'opc.tcp://dcs-gw-01:4840'], ['SECURITY', 'Basic256Sha256 · Sign&Encrypt'], ['AUTH', 'x.509 mTLS · cert rotation 90 d'], ['MODE', 'subscription · report-by-exception'], ['DEADBAND', 'per-tag, from asset model'], ['ZONE', 'L2 → L3 conduit']],
     mapped: 41208, total: 41850, health: 'uptime 99.97% · last gap 14 MAY 02:41–02:47 · marker emitted' },
-  { id: 'c2', name: 'AVEVA PI', vendor: 'PI Web API · enterprise historian', kind: 'HISTORIAN', status: 'LIVE',
+  { id: 'c2', name: 'AVEVA PI', vendor: 'PI Web API · enterprise historian', kind: 'HISTORIAN', status: 'SIMULATED',
     points: '12,940 PI points', fresh: '4 s', dir: 'READ-ONLY · PI STAYS SYSTEM OF RECORD',
     desc: 'Read-only context from the enterprise historian: long history for baselining and state estimation. Three years backfilled at commissioning.',
     cfg: [['ENDPOINT', 'https://pi.nordhaven.local/piwebapi'], ['AUTH', 'kerberos service acct · read-only role'], ['MODE', 'stream updates + scheduled backfill'], ['BACKFILL', '3 years on commission'], ['ZONE', 'L3']],
     mapped: 12940, total: 13020, health: 'uptime 99.99% · no gaps 90 d' },
-  { id: 'c3', name: 'Utility metering', vendor: '34 meters · 3 Modbus TCP gateways', kind: 'METERING', status: 'LIVE',
+  { id: 'c3', name: 'Utility metering', vendor: '34 meters · 3 Modbus TCP gateways', kind: 'METERING', status: 'SIMULATED',
     points: '612 registers', fresh: '5 s', dir: 'READ-ONLY',
     desc: 'Fiscal and sub-metering for gas, electricity, steam and compressed air. Register maps come from meter templates; scaling and units normalized at ingest.',
     cfg: [['GATEWAYS', '3 × Modbus TCP'], ['POLL', '5 s · batched reads'], ['TEMPLATES', '12 meter types'], ['ZONE', 'L2']],
     mapped: 612, total: 612, health: 'uptime 99.9% · 2 stale meters flagged this month' },
-  { id: 'c4', name: 'SAP S/4HANA', vendor: 'OData v4 · PM / PP / MM', kind: 'ERP', status: 'LIVE',
+  { id: 'c4', name: 'SAP S/4HANA', vendor: 'OData v4 · PM / PP / MM', kind: 'ERP', status: 'SIMULATED',
     points: 'orders · invoices · cost centers', fresh: 'nightly', dir: 'READ-ONLY EXTRACTION',
     desc: 'Maintenance and production context: PM work orders link measures to execution, PP orders drive the baseline model, MM invoices reconcile metered energy against billed.',
     cfg: [['INTERFACE', 'OData v4 · read-only'], ['SYNC', 'nightly 02:00 + on-demand'], ['OBJECTS', 'PM orders · PP orders · energy invoices'], ['MAPPING', 'cost centers → units'], ['ZONE', 'L4 · pulled via DMZ']],
     mapped: 118, total: 126, health: 'last sync 02:00 · 0 rejected rows' },
-  { id: 'c5', name: 'MES production counts', vendor: 'REST · site MES', kind: 'MES', status: 'LIVE',
+  { id: 'c5', name: 'MES production counts', vendor: 'REST · site MES', kind: 'MES', status: 'SIMULATED',
     points: 'throughput per unit', fresh: '15 min', dir: 'READ-ONLY',
     desc: 'Production per unit and product grade — the normalization variables behind every EnPI and the baseline regression.',
     cfg: [['INTERFACE', 'REST / JSON'], ['POLL', '15 min'], ['ZONE', 'L3']],
     mapped: 14, total: 14, health: 'uptime 99.8%' },
-  { id: 'c6', name: 'Tariffs & invoices', vendor: 'SFTP CSV + day-ahead price API', kind: 'MARKET', status: 'DEGRADED',
+  { id: 'c6', name: 'Tariffs & invoices', vendor: 'SFTP CSV + day-ahead price API', kind: 'MARKET', status: 'SIMULATED WARNING',
     points: 'gas · power · CO₂ prices', fresh: '31 d', dir: 'READ-ONLY',
     desc: 'Monthly supplier invoices and day-ahead prices drive the economics on every screen. June invoice file has not arrived — values fall back to contract prices.',
     cfg: [['INVOICES', 'SFTP · CSV · monthly'], ['PRICES', 'day-ahead API · hourly'], ['FALLBACK', 'contract prices'], ['ZONE', 'DMZ inbound']],
     mapped: 3, total: 4, health: 'JUN invoice missing → flagged to finance owner' },
-  { id: 'c7', name: 'Weather / degree days', vendor: 'met station NHV-02 + forecast API', kind: 'CONTEXT', status: 'LIVE',
+  { id: 'c7', name: 'Weather / degree days', vendor: 'met station NHV-02 + forecast API', kind: 'CONTEXT', status: 'SIMULATED',
     points: 'ambient · HDD/CDD · forecast', fresh: '1 h', dir: 'READ-ONLY',
     desc: 'Ambient normalization for the baseline model and benchmark comparisons.',
     cfg: [['SOURCE', 'station NHV-02 · forecast API'], ['POLL', 'hourly'], ['ZONE', 'DMZ inbound']],
@@ -147,7 +147,7 @@ const CONNECTORS = [
     cfg: [['STATUS', 'not configured'], ['CANDIDATE', 'BACnet/IP · 1 min poll']],
     mapped: 0, total: 0, health: '—' }
 ];
-const CONN_STATUS_COLOR = { LIVE: '#57B584', DEGRADED: '#D9A441', AVAILABLE: '#5F6B76' };
+const CONN_STATUS_COLOR = { SIMULATED: '#57B584', 'SIMULATED WARNING': '#D9A441', AVAILABLE: '#5F6B76' };
 const CONN_CATALOG = ['OPC UA', 'OPC DA', 'MODBUS TCP/RTU', 'SIEMENS S7', 'BACNET/IP', 'MQTT SPARKPLUG B', 'IEC 60870-5', 'OSISOFT / AVEVA PI', 'ASPEN IP.21', 'HONEYWELL PHD', 'SAP ODATA', 'IBM MAXIMO', 'SQL / ODBC', 'REST / JSON', 'SFTP / CSV'];
 
 const TRACKING = {
@@ -156,10 +156,10 @@ const TRACKING = {
   gap: [0.3, -0.4, 0.6, 0.2, 1.1, 1.8, 2.6, 3.3, 3.9, 4.4, 4.8, 5.1],
   programStart: 4,
   kpis: [
-    { l: 'AVOIDED SINCE START', v: '27.0', u: 'GWh', sub: 'NOV 25 → JUN 26', c: 'var(--grn)' },
-    { l: 'VALUE OF AVOIDED ENERGY', v: '$1.03', u: 'M', sub: 'blended $38 / MWh', c: 'var(--txt)' },
-    { l: 'AVOIDED CARBON', v: '6.1', u: 'ktCO₂', sub: 'vs baseline model', c: 'var(--txt)' },
-    { l: 'CURRENT PERFORMANCE', v: '−4.6', u: '%', sub: 'vs baseline · sustained', c: 'var(--acc)' }
+    { l: 'MODELED AVOIDED ENERGY', v: '27.0', u: 'GWh', sub: 'fictional NOV 25 → JUN 26', c: 'var(--grn)' },
+    { l: 'MODELED ENERGY VALUE', v: '$1.03', u: 'M', sub: 'fictional blended $38 / MWh', c: 'var(--txt)' },
+    { l: 'MODELED AVOIDED CARBON', v: '6.1', u: 'ktCO₂', sub: 'fictional baseline comparison', c: 'var(--txt)' },
+    { l: 'MODELED PERFORMANCE', v: '−4.6', u: '%', sub: 'illustrative baseline delta', c: 'var(--acc)' }
   ],
   mvCards: [
     { t: 'Steam trap program · phase 1', exp: '2.10', ver: '2.02', pct: '96%', method: 'IPMVP Option B · steam meter regression vs production · implemented DEC · next review SEP' },
@@ -187,7 +187,7 @@ const BENCHMARK = {
 
 const REPORT = {
   title: 'Energy Management Report — June 2026',
-  stamp: 'NORDHAVEN PROCESS SITE · GENERATED FROM LIVE EnMS DATA · 01 JUL 2026',
+  stamp: 'FICTIONAL NORDHAVEN SCENARIO · GENERATED FROM EMBEDDED DEMO DATA · 01 JUL 2026',
   enpis: [
     { n: 'Site energy intensity (GJ/t)', b: '3.61', a: '3.42', d: '−5.3%' },
     { n: 'Steam consumption (kg/t)', b: '441', a: '412', d: '−6.6%' },
@@ -195,7 +195,7 @@ const REPORT = {
     { n: 'Carbon intensity (kgCO₂/t)', b: '305', a: '288', d: '−5.6%' }
   ],
   seu: 'Steam generation and distribution (63% of site input), direct-fired process heating (21%), and electric motor systems (7%) remain the significant energy uses. Steam distribution losses are the largest single controllable item and the subject of three active measures.',
-  measures: 'Three measures verified to date (steam trap program, compressed-air leak repair, boiler O₂ trim) delivering <b>4.46 MW</b> of sustained savings — 27.0 GWh avoided since program start, valued at $1.03M. One measure in implementation (distribution insulation), one approved (condensate return), two in validation. Savings verified per IPMVP Option C, whole-facility regression.',
+  measures: 'Fictional demo scenario: three measures are marked verified (steam trap program, compressed-air leak repair, boiler O₂ trim), with <b>4.46 MW</b> modeled sustained savings, 27.0 GWh modeled avoided energy, and $1.03M modeled value. One measure is in implementation, one approved, and two in validation. Verification is an illustrative IPMVP Option C-style whole-facility regression, not a field result.',
   actions: 'Approve economizer retrofit for B-1/B-2 (payback 1.9 yr). Confirm furnace F-3 cleaning window with operations. Re-baseline site model after insulation completion (est. August).'
 };
 
@@ -624,7 +624,7 @@ function renderTracking(mount) {
   const ticks = [95, 100, 105, 110, 115];
 
   mount.innerHTML = screenHead('04', 'TRACKING &amp; M&amp;V', 'Is it sticking?',
-    `<div class="meta">BASELINE: REGRESSION ON PRODUCTION + DEGREE DAYS · R² 0.93<br>RE-BASELINED AFTER EACH VERIFIED MEASURE</div>`) +
+    `<div class="meta">FICTIONAL MODEL: REGRESSION ON PRODUCTION + DEGREE DAYS · R² 0.93<br>ILLUSTRATIVE RE-BASELINING AFTER EACH MODELED MEASURE</div>`) +
   `<div class="kpi-grid c4" data-test="trk-kpis">
     ${T.kpis.map(k => `<div class="kpi"><div class="l">${k.l}</div><div class="v" style="color:${k.c}" data-test="trk-kpi-v">${k.v}<span class="u">${k.u}</span></div><div class="sub">${k.sub}</div></div>`).join('')}
   </div>
@@ -633,7 +633,7 @@ function renderTracking(mount) {
       <span class="t">SITE ENERGY · GWh / MONTH</span>
       <span style="flex:1"></span>
       <span class="lg"><span style="width:16px;height:0;border-top:2px dashed var(--dim);display:inline-block;"></span>BASELINE MODEL</span>
-      <span class="lg"><span style="width:16px;height:2px;background:var(--acc);display:inline-block;"></span>ACTUAL METERED</span>
+      <span class="lg"><span style="width:16px;height:2px;background:var(--acc);display:inline-block;"></span>SIMULATED METERED</span>
       <span class="lg"><span style="width:10px;height:10px;background:#2A3B33;border:1px solid var(--grn);display:inline-block;"></span>AVOIDED</span>
     </div>
     <div class="chart-box">
@@ -654,10 +654,10 @@ function renderTracking(mount) {
   </div>
   <div class="mv-grid" data-test="mv-cards">
     ${T.mvCards.map(c => `<div class="mv-card">
-      <div class="head"><span class="t">${esc(c.t)}</span><span class="verified-chip">VERIFIED</span></div>
+      <div class="head"><span class="t">${esc(c.t)}</span><span class="verified-chip">MODELED RESULT</span></div>
       <div class="nums">
         <div><div class="l">EXPECTED</div><div class="v">${c.exp} MW</div></div>
-        <div><div class="l">VERIFIED</div><div class="v" style="color:var(--grn)">${c.ver} MW</div></div>
+        <div><div class="l">MODELED</div><div class="v" style="color:var(--grn)">${c.ver} MW</div></div>
         <div><div class="l">REALIZATION</div><div class="v" data-test="mv-pct">${c.pct}</div></div>
       </div>
       <div class="method">${esc(c.method)}</div>
@@ -855,7 +855,7 @@ function renderReport(mount) {
     </div>
     <div class="sec">2 · SIGNIFICANT ENERGY USES</div>
     <div class="prose">${R.seu}</div>
-    <div class="sec">3 · MEASURES &amp; VERIFIED SAVINGS</div>
+    <div class="sec">3 · FICTIONAL MEASURES &amp; MODELED OUTCOMES</div>
     <div class="prose">${R.measures}</div>
     <div class="sec">4 · NEXT REVIEW ACTIONS</div>
     <div class="prose">${R.actions}</div>
@@ -941,7 +941,7 @@ function renderConnectors(mount) {
       <div class="detail-footer">
         <span class="sec-label" style="margin:0;">HEALTH:</span>
         <span style="font-family:var(--mono);font-size:10.5px;color:var(--body);flex:1;">${esc(sel.health)}</span>
-        <button class="btn" data-action="conn-test" data-test="conn-test" ${configured ? '' : 'disabled title="Not configured — nothing to test"'}>${testing ? 'TESTING…' : 'TEST CONNECTION'}</button>
+        <button class="btn" data-action="conn-test" data-test="conn-test" ${configured ? '' : 'disabled title="Not configured — nothing to simulate"'}>${testing ? 'SIMULATING…' : 'RUN FIXTURE CHECK'}</button>
         <button class="btn" data-action="conn-map" data-test="conn-map">EDIT MAPPING</button>
       </div>
     </div>
@@ -961,16 +961,16 @@ function runConnTest() {
   state.connTesting = sel.id;
   if (state.view === 'connectors') renderScreen();
   setTimeout(() => {
-    const ok = sel.status === 'LIVE';
+    const ok = sel.status === 'SIMULATED';
     const msg = ok
-      ? `OK — endpoint reachable · auth accepted · ${sel.points} readable`
-      : `WARNING — endpoint reachable · data stale (${sel.fresh}) · contract-price fallback active`;
+      ? `SIMULATED OK — embedded fixture represents ${sel.points}; no endpoint or authentication was contacted`
+      : `SIMULATED WARNING — embedded fixture represents stale data (${sel.fresh}); no endpoint was contacted`;
     const tests = store.get('connTests', {});
     tests[sel.id] = { ok, msg, at: new Date().toISOString() };
     store.set('connTests', tests);
     state.connTesting = null;
     if (state.view === 'connectors') renderScreen();
-    toast(`${sel.name} · ${ok ? 'CONNECTION OK' : 'CONNECTION WARNING'} — ${msg}`, ok ? 'ok' : 'warn');
+    toast(`${sel.name} · ${ok ? 'FIXTURE CHECK OK' : 'FIXTURE CHECK WARNING'} — ${msg}`, ok ? 'ok' : 'warn');
   }, 600);
 }
 

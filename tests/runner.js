@@ -186,6 +186,13 @@ async function test(name, fn) {
     ok(q('[data-test="nav-balance"]').classList.contains('active'), 'balance nav active');
     ok(q('#screen-balance').classList.contains('visible'), 'balance screen visible');
   });
+  await test('shell: fictional and read-only boundary is always visible', () => {
+    const boundary = q('[data-test="demo-boundary"]');
+    ok(boundary, 'boundary exists');
+    contains(boundary.textContent, 'FICTIONAL');
+    contains(boundary.textContent, 'READ-ONLY');
+    contains(boundary.textContent, 'no plant connection');
+  });
   await test('shell: every nav entry shows its screen and active state follows', async () => {
     for (const v of ['hotspots', 'opportunities', 'tracking', 'simulate', 'benchmark', 'report', 'connectors', 'balance']) {
       await nav(v);
@@ -278,8 +285,8 @@ async function test(name, fn) {
     await nav('connectors');
     eq(qa('[data-conn-sel]').length, 9);
     const bg = id => win().getComputedStyle(q(`[data-test="conn-dot-${id}"]`)).backgroundColor;
-    eq(bg('c1'), 'rgb(87, 181, 132)', 'c1 LIVE green');
-    eq(bg('c6'), 'rgb(217, 164, 65)', 'c6 DEGRADED amber');
+    eq(bg('c1'), 'rgb(87, 181, 132)', 'c1 SIMULATED green');
+    eq(bg('c6'), 'rgb(217, 164, 65)', 'c6 SIMULATED WARNING amber');
     eq(bg('c8'), 'rgb(95, 107, 118)', 'c8 AVAILABLE grey');
     clickEl(q('[data-test="conn-card-c8"]'));
     await waitFor(() => q('[data-test="conn-detail-name"]').textContent === 'LIMS');
@@ -424,13 +431,14 @@ async function test(name, fn) {
     await nav('report');
     ok(q('[data-test="review-chip"]'), 'review persists across reload');
   });
-  await test('J5 · connectors: LIVE test OK, DEGRADED test warns, unconfigured is unavailable', async () => {
+  await test('J5 · connector fixture checks are explicitly simulated; unconfigured is unavailable', async () => {
     await nav('connectors');
     clickEl(q('[data-test="conn-card-c1"]'));
     await waitFor(() => q('[data-test="conn-detail-name"]').textContent.indexOf('DCS') !== -1);
     clickEl(q('[data-test="conn-test"]'));
     await waitFor(() => q('[data-test="test-result"]'));
-    contains(q('[data-test="test-result"]').textContent, 'OK');
+    contains(q('[data-test="test-result"]').textContent, 'SIMULATED OK');
+    contains(q('[data-test="test-result"]').textContent, 'no endpoint or authentication was contacted');
     contains(q('[data-test="test-result"]').textContent, 'LAST TEST');
     clickEl(q('[data-test="conn-card-c6"]'));
     await waitFor(() => q('[data-test="conn-detail-name"]').textContent.indexOf('Tariffs') !== -1);
