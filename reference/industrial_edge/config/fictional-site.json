@@ -1,0 +1,31 @@
+{
+  "schema": "fictional-industrial-edge-config/v1",
+  "site_id": "fictional-demo-site",
+  "mode": "simulation",
+  "cloud": {
+    "provider_contract": "azure-iot-compatible",
+    "enabled": false,
+    "direction": "outbound-only",
+    "credential_source": "external-secret-provider-required"
+  },
+  "drivers": [
+    {
+      "id": "fictional-meter-gateway",
+      "protocol_contract": "modbus-tcp-read-adapter",
+      "capability": "read-only"
+    },
+    {
+      "id": "fictional-control-plc",
+      "protocol_contract": "site-specific-plc-adapter-not-implemented",
+      "capability": "simulation-only"
+    }
+  ],
+  "command_policy": {
+    "source": "local-operator-console-only",
+    "default_ttl_seconds": 30,
+    "require_sop_digest": true,
+    "require_plc_interlock_recheck": true,
+    "require_readback": true,
+    "cloud_direct_control": false
+  }
+}

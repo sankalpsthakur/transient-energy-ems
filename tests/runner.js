@@ -181,8 +181,8 @@ async function test(name, fn) {
   clearStore();
   await freshApp();
 
-  await test('shell: rail renders 8 entries, balance active on load', () => {
-    eq(qa('[data-test^="nav-"]').length, 8);
+  await test('shell: rail renders 9 entries, balance active on load', () => {
+    eq(qa('[data-test^="nav-"]').length, 9);
     ok(q('[data-test="nav-balance"]').classList.contains('active'), 'balance nav active');
     ok(q('#screen-balance').classList.contains('visible'), 'balance screen visible');
   });
@@ -194,7 +194,7 @@ async function test(name, fn) {
     contains(boundary.textContent, 'no plant connection');
   });
   await test('shell: every nav entry shows its screen and active state follows', async () => {
-    for (const v of ['hotspots', 'opportunities', 'tracking', 'simulate', 'benchmark', 'report', 'connectors', 'balance']) {
+    for (const v of ['hotspots', 'opportunities', 'tracking', 'simulate', 'benchmark', 'report', 'connectors', 'control', 'balance']) {
       await nav(v);
       ok(q(`#screen-${v}`).classList.contains('visible'), v + ' visible');
       ok(q(`[data-test="nav-${v}"]`).classList.contains('active'), v + ' nav active');
@@ -291,6 +291,28 @@ async function test(name, fn) {
     clickEl(q('[data-test="conn-card-c8"]'));
     await waitFor(() => q('[data-test="conn-detail-name"]').textContent === 'LIMS');
     ok(q('[data-test="conn-test"]').disabled, 'LIMS test button disabled');
+  });
+  await test('governed control: three fictional SOPs and the no-cloud control boundary render', async () => {
+    await nav('control');
+    eq(qa('[data-sop-sel]').length, 3);
+    contains(q('[data-test="control-boundary"]').textContent, 'NO CLOUD-TO-ACTUATOR PATH');
+    contains(q('[data-test="command-flow"]').textContent, 'OPERATOR SELECTS SOP');
+    contains(q('[data-test="command-flow"]').textContent, 'PLC INTERLOCK RE-CHECK');
+    clickEl(q('[data-test="sop-card-sop2"]'));
+    await waitFor(() => q('[data-test="sop-title"]').textContent.indexOf('Header') !== -1);
+    eq(qa('[data-test="sop-permissives"] span').length, 4);
+  });
+  await test('governed control: operator review runs a local fixture and records the audit path', async () => {
+    clickEl(q('[data-test="control-review"]'));
+    await waitFor(() => q('#modal-overlay').classList.contains('open'));
+    contains(q('#modal').textContent, 'no endpoint, credential, PLC, or actuator');
+    contains(q('#modal').textContent, 'INDEPENDENT APPROVALS');
+    clickEl(q('[data-test="control-execute"]'));
+    await waitFor(() => !q('#modal-overlay').classList.contains('open'));
+    eq(qa('[data-test="control-run"]').length, 1);
+    contains(q('[data-test="control-run"]').textContent, 'SELECTED → APPROVED → INTERLOCKS → PREPARED → ACK → READBACK');
+    contains(q('[data-test="control-run"]').textContent, 'SIMULATED VERIFIED');
+    contains(q('[data-test="toast"]').textContent, 'no endpoint, credential, PLC, or actuator was contacted');
   });
   await test('economics popover: opens with defaults, clamps out-of-range elec 999 → 250', async () => {
     clickEl(q('#econ-chip'));

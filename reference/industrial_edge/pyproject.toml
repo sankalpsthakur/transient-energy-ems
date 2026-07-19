@@ -1,0 +1,9 @@
+[project]
+name = "transient-industrial-edge-reference"
+version = "0.1.0"
+description = "Fictional industrial edge and governed-control reference scaffold"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

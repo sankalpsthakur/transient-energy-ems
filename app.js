@@ -17,7 +17,8 @@ const NAV = [
   { id: 'simulate', num: '05', label: 'SIMULATE', title: 'Simulate' },
   { id: 'benchmark', num: '06', label: 'BENCHMARK & CARBON', title: 'Benchmark & Carbon' },
   { id: 'report', num: '07', label: 'REPORTING', title: 'Reporting' },
-  { id: 'connectors', num: '08', label: 'CONNECTORS', title: 'Connectors' }
+  { id: 'connectors', num: '08', label: 'CONNECTORS', title: 'Connectors' },
+  { id: 'control', num: '09', label: 'GOVERNED CONTROL', title: 'Governed Control' }
 ];
 const ROUTE_ALIASES = { reporting: 'report', opps: 'opportunities', 'tracking-mv': 'tracking' };
 
@@ -150,6 +151,18 @@ const CONNECTORS = [
 const CONN_STATUS_COLOR = { SIMULATED: '#57B584', 'SIMULATED WARNING': '#D9A441', AVAILABLE: '#5F6B76' };
 const CONN_CATALOG = ['OPC UA', 'OPC DA', 'MODBUS TCP/RTU', 'SIEMENS S7', 'BACNET/IP', 'MQTT SPARKPLUG B', 'IEC 60870-5', 'OSISOFT / AVEVA PI', 'ASPEN IP.21', 'HONEYWELL PHD', 'SAP ODATA', 'IBM MAXIMO', 'SQL / ODBC', 'REST / JSON', 'SFTP / CSV'];
 
+const SOPS = [
+  { id: 'sop1', code: 'SOP-EDGE-01', rev: '1.0', title: 'Variable-speed envelope adjustment', asset: 'FICTIONAL PUMP TRAIN', target: 'speed limit', current: '60%', requested: '58%', limit: '45–70% · max step 5%', risk: 'CONTROLLED', approvals: 2,
+    why: 'Advisory identifies a stable low-load window. The operator selects the approved envelope; the PLC remains the final authority.',
+    permissives: ['local control mode', 'equipment ready', 'minimum flow protected', 'E-stop healthy'] },
+  { id: 'sop2', code: 'SOP-EDGE-02', rev: '1.0', title: 'Header setpoint step trial', asset: 'FICTIONAL UTILITY HEADER', target: 'pressure envelope', current: '66%', requested: '63%', limit: '55–75% · max step 3%', risk: 'CONTROLLED', approvals: 2,
+    why: 'A bounded trial is proposed from the EMS. The human operator selects timing and SOP; process permissives are re-checked locally.',
+    permissives: ['consumer pressure margin', 'backup unit available', 'rate clamp active', 'E-stop healthy'] },
+  { id: 'sop3', code: 'SOP-EDGE-03', rev: '1.0', title: 'Thermal setpoint reset', asset: 'FICTIONAL THERMAL LOOP', target: 'temperature envelope', current: '52%', requested: '55%', limit: '45–65% · max step 3%', risk: 'CONTROLLED', approvals: 2,
+    why: 'The recommendation is converted into a short-lived local request only after SOP selection and dual approval.',
+    permissives: ['quality within limits', 'process window open', 'fallback controller healthy', 'E-stop healthy'] }
+];
+
 const TRACKING = {
   months: ['JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN'],
   base: [107.2, 109.0, 101.6, 110.9, 112.7, 105.3, 103.4, 112.1, 114.6, 113.4, 109.6, 111.5],
@@ -199,7 +212,7 @@ const REPORT = {
   actions: 'Approve economizer retrofit for B-1/B-2 (payback 1.9 yr). Confirm furnace F-3 cleaning window with operations. Re-baseline site model after insulation completion (est. August).'
 };
 
-const DATA = { NAV, HOTSPOTS, OPPORTUNITIES, STATUS, LEVERS, SIM_BASE, CONNECTORS, CONN_CATALOG, TRACKING, BENCHMARK, REPORT, DEFAULT_ECON };
+const DATA = { NAV, HOTSPOTS, OPPORTUNITIES, STATUS, LEVERS, SIM_BASE, CONNECTORS, CONN_CATALOG, SOPS, TRACKING, BENCHMARK, REPORT, DEFAULT_ECON };
 
 /* ================================================================ STORE */
 
@@ -336,6 +349,7 @@ const state = {
   hs: 'hs1',
   opp: 'op1',
   conn: 'c1',
+  sop: 'sop1',
   sim: Object.assign({}, SIM_BASE),
   connTesting: null
 };
@@ -955,6 +969,89 @@ function renderConnectors(mount) {
   </div>`;
 }
 
+/* ================================================================ RENDER — GOVERNED CONTROL */
+
+function renderControl(mount) {
+  const sop = SOPS.find(item => item.id === state.sop) || SOPS[0];
+  const runs = store.get('controlRuns', []) || [];
+  mount.innerHTML = screenHead('09', 'GOVERNED CONTROL', 'Human-selected SOP. Local interlocks. Verified readback.',
+    `<div class="meta">FICTIONAL SIMULATION ONLY · CLOUD RECOMMENDATIONS CANNOT REACH DRIVERS<br>PLC AND HARDWIRED INTERLOCKS REMAIN AUTHORITATIVE</div>`) +
+  `<div class="control-boundary" data-test="control-boundary">
+    <span>LOCAL OPERATOR CONSOLE</span><span>DUAL APPROVAL</span><span>30 s REQUEST TTL</span><span>NO CLOUD-TO-ACTUATOR PATH</span>
+  </div>
+  <div class="control-flow" data-test="control-flow">
+    <div class="flow-zone"><b>FIELD</b><span>meters · sensors · PLC</span></div><i>→</i>
+    <div class="flow-zone"><b>EDGE READ</b><span>OPC UA · Modbus · S7 adapters</span></div><i>→</i>
+    <div class="flow-zone"><b>INDUSTRIAL PC</b><span>bus · historian · EMS</span></div><i>→</i>
+    <div class="flow-zone cloud"><b>CLOUD</b><span>outbound telemetry only</span></div>
+  </div>
+  <div class="command-flow" data-test="command-flow">
+    <span>EMS RECOMMENDATION</span><i>→</i><span>OPERATOR SELECTS SOP</span><i>→</i><span>EDGE POLICY</span><i>→</i><span>PLC INTERLOCK RE-CHECK</span><i>→</i><span>PREPARE · COMMIT · READBACK</span>
+  </div>
+  <div class="md-grid control-grid">
+    <div class="md-list" data-test="sop-list">
+      ${SOPS.map(item => `<button class="md-card${item.id === sop.id ? ' selected' : ''}" data-sop-sel="${item.id}" data-test="sop-card-${item.id}">
+        <div class="conn-row1"><span class="nm">${esc(item.title)}</span><span class="st" style="color:var(--amb)">${item.risk}</span></div>
+        <div class="conn-row2"><span class="kind">${item.code} · REV ${item.rev}</span><span class="pts">${esc(item.asset)}</span></div>
+      </button>`).join('')}
+    </div>
+    <div class="md-detail" data-test="sop-detail">
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="flex:1;"><div class="sec-label">OPERATOR-SELECTED PROCEDURE</div><h2 class="control-title" data-test="sop-title">${esc(sop.title)}</h2></div>
+        <span class="status-chip" style="color:var(--amb);border-color:var(--amb)">SIMULATION</span>
+      </div>
+      <p class="control-copy">${esc(sop.why)}</p>
+      <div class="cfg-grid">
+        <div class="cfg-item"><span class="k">ASSET CLASS</span><span class="v">${esc(sop.asset)}</span></div>
+        <div class="cfg-item"><span class="k">TARGET</span><span class="v">${esc(sop.target)}</span></div>
+        <div class="cfg-item"><span class="k">CURRENT</span><span class="v">${esc(sop.current)}</span></div>
+        <div class="cfg-item"><span class="k">REQUEST</span><span class="v">${esc(sop.requested)}</span></div>
+        <div class="cfg-item"><span class="k">SOP LIMIT</span><span class="v">${esc(sop.limit)}</span></div>
+        <div class="cfg-item"><span class="k">APPROVALS</span><span class="v">${sop.approvals} independent local roles</span></div>
+      </div>
+      <div class="sec-label" style="margin-top:18px;">PLC-SIDE PERMISSIVES — RE-CHECKED AT PREPARE</div>
+      <div class="permissive-grid" data-test="sop-permissives">${sop.permissives.map(item => `<span>✓ ${esc(item)}</span>`).join('')}</div>
+      <div class="detail-footer">
+        <span class="control-warning">A software check never replaces a hardwired or PLC interlock.</span>
+        <button class="btn primary" data-action="control-review" data-test="control-review">REVIEW SOP FIXTURE →</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel2 control-audit" data-test="control-audit">
+    <div class="sec-label">SIMULATED AUDIT RECEIPTS</div>
+    ${runs.length ? runs.slice(-3).reverse().map(run => `<div class="audit-row" data-test="control-run"><span>${esc(run.sop)}</span><span>${fmtStamp(run.at)}</span><span>${run.stages.join(' → ')}</span><b>SIMULATED VERIFIED</b></div>`).join('') : '<div class="empty-audit">No fixture run yet. Reviewing an SOP does not contact a device or cloud endpoint.</div>'}
+  </div>`;
+}
+
+function openControlModal() {
+  const sop = SOPS.find(item => item.id === state.sop) || SOPS[0];
+  $('#modal').innerHTML = `
+    <div class="head"><span class="t">LOCAL SOP REVIEW — ${sop.code} REV ${sop.rev}</span><button class="btn" data-action="modal-close" data-test="modal-close">CLOSE</button></div>
+    <div class="control-modal-boundary">FIXTURE ONLY · no endpoint, credential, PLC, or actuator will be contacted</div>
+    <div class="approval-step"><b>1 · OPERATOR SELECTION</b><span>${esc(sop.title)} · ${esc(sop.requested)}</span></div>
+    <div class="approval-step"><b>2 · INDEPENDENT APPROVALS</b><span>fictional operator + fictional supervisor</span></div>
+    <div class="approval-step"><b>3 · EDGE POLICY</b><span>SOP digest · expiry · step/range · fresh mirrored permissives</span></div>
+    <div class="approval-step"><b>4 · PLC AUTHORITY</b><span>prepare re-check · commit · acknowledgement · readback</span></div>
+    <div class="modal-actions"><button class="btn" data-action="modal-close">CANCEL</button><button class="btn primary" data-action="control-execute" data-test="control-execute">RUN SIMULATED APPROVAL</button></div>
+    <div class="foot-note">The public reference includes no production write driver. Site-control mode rejects the bundled simulator.</div>`;
+  $('#modal-overlay').classList.add('open');
+}
+
+function runControlFixture() {
+  const sop = SOPS.find(item => item.id === state.sop) || SOPS[0];
+  const runs = store.get('controlRuns', []) || [];
+  runs.push({
+    id: 'fixture-' + Date.now(),
+    sop: `${sop.code} · REV ${sop.rev}`,
+    at: new Date().toISOString(),
+    stages: ['SELECTED', 'APPROVED', 'INTERLOCKS', 'PREPARED', 'ACK', 'READBACK']
+  });
+  store.set('controlRuns', runs.slice(-10));
+  closeModal();
+  if (state.view === 'control') renderScreen();
+  toast(`${sop.code} · SIMULATED VERIFIED — no endpoint, credential, PLC, or actuator was contacted.`, 'ok');
+}
+
 function runConnTest() {
   const sel = CONNECTORS.find(c => c.id === state.conn) || CONNECTORS[0];
   if (sel.status === 'AVAILABLE' || state.connTesting) return;
@@ -1024,7 +1121,8 @@ const RENDERERS = {
   simulate: renderSimulate,
   benchmark: renderBenchmark,
   report: renderReport,
-  connectors: renderConnectors
+  connectors: renderConnectors,
+  control: renderControl
 };
 
 function renderScreen() {
@@ -1064,6 +1162,7 @@ function go(view, opts) {
   if (opts.hs) state.hs = opts.hs;
   if (opts.opp) state.opp = opts.opp;
   if (opts.conn) state.conn = opts.conn;
+  if (opts.sop) state.sop = opts.sop;
   if (state.view === view) { renderAll(); return; }
   location.hash = '#/' + view; // hashchange → applyRoute → renderAll
 }
@@ -1122,6 +1221,9 @@ document.addEventListener('click', e => {
   const connSel = t.closest('[data-conn-sel]');
   if (connSel) { state.conn = connSel.dataset.connSel; renderScreen(); return; }
 
+  const sopSel = t.closest('[data-sop-sel]');
+  if (sopSel) { state.sop = sopSel.dataset.sopSel; renderScreen(); return; }
+
   const action = t.closest('[data-action]');
   if (action) {
     switch (action.dataset.action) {
@@ -1143,6 +1245,12 @@ document.addEventListener('click', e => {
         return;
       case 'conn-map':
         openMappingModal();
+        return;
+      case 'control-review':
+        openControlModal();
+        return;
+      case 'control-execute':
+        runControlFixture();
         return;
       case 'modal-close':
         closeModal();

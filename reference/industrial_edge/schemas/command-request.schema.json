@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://transientlabs.ai/schemas/fictional-command-request-v1.json",
+  "title": "Fictional governed command request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "idempotency_key",
+    "source",
+    "asset_id",
+    "asset_class",
+    "command",
+    "requested_value",
+    "current_value",
+    "unit",
+    "sop_id",
+    "sop_revision",
+    "sop_digest",
+    "approvals",
+    "reason",
+    "created_at",
+    "expires_at"
+  ],
+  "properties": {
+    "request_id": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "idempotency_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "source": { "const": "local_operator_console" },
+    "asset_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "asset_class": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "command": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "requested_value": { "type": "number" },
+    "current_value": { "type": "number" },
+    "unit": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "sop_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "sop_revision": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "sop_digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "approvals": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" }
+  }
+}

@@ -2,8 +2,9 @@
 
 ## Status — 2026-07-07
 
-All milestones M1–M8 complete. Live at https://transient-energy-ems.onrender.com,
-self-test at /tests/ (46/46). Ceetrix story 1 gates G1–G6 passed, story done.
+Milestones M1–M8 are live at https://transient-energy-ems.onrender.com. A ninth,
+fictional governed-control screen and public-safe edge reference are release-candidate changes in
+this revision. Local browser self-test: 49/49. Python reference tests: 9/9.
 
 ## Decisions
 
@@ -17,6 +18,10 @@ self-test at /tests/ (46/46). Ceetrix story 1 gates G1–G6 passed, story done.
 | Print via `body.printing-report` + visibility rules | Isolates the report sheet without a second template; spy-able (`window.print`) in tests. |
 | Public GitHub repo | Render deploys public repos without GitHub-app wiring; content is fictional. `uploads/` (real client decks) is gitignored. |
 | Economics editor added to top bar | The mockup declared `gasPrice/elecPrice/opHours` as editable props; the prototype makes them a real control so the "everything reprices" story is demonstrable. |
+| Control demo is a browser-local fixture | A public demo must communicate the operator/SOP/interlock/readback sequence without creating a network or device-write capability. |
+| Python edge scaffold ships only a simulator | It makes contracts and fail-closed behavior executable while ensuring the repository cannot be mistaken for a deployable production controller. |
+| Cloud recommendations stop at the operator console | Human SOP selection and local approval are mandatory; PLC and hardwired interlocks remain the final authority. |
+| Conflicting idempotency-key reuse is rejected | A repeated payload may safely return its original receipt; a changed payload must never inherit that receipt. |
 
 ## Known numbers (contract prices: gas $28, elec $95, 8000 h)
 
@@ -31,6 +36,9 @@ self-test at /tests/ (46/46). Ceetrix story 1 gates G1–G6 passed, story done.
   hardcoded 10.0%; it now tracks economics/recommendations honestly.
 - Buttons that were dead in the mockup now act: CREATE RECOMMENDATION, EXPORT PDF,
   SEND TO REVIEW, TEST CONNECTION, EDIT MAPPING (read-only modal), ECONOMICS.
+- GOVERNED CONTROL is an additional fictional screen, not a claim that the original mockup or live
+  app controls a plant. Its receipt explicitly states that no endpoint, credential, PLC or actuator
+  was contacted.
 
 ## Operations
 
