@@ -108,7 +108,8 @@ def build(repo_root: Path, output_dir: Path) -> dict:
         "operational_write_capability": "absent",
         "claim_boundary": "fictional_read_only_workflow_prototype_not_deployment_savings_or_conformity",
         "files": files,
-        "state": "local_verified_not_uploaded",
+        "state": "private_package_candidate",
+        "publication_state_inferred": False,
     }
     (output_dir / "space-manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"

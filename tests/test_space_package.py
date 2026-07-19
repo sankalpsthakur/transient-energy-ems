@@ -34,6 +34,8 @@ class SpacePackageTests(unittest.TestCase):
                 )
             self.assertEqual(first_manifest["network_required"], False)
             self.assertEqual(first_manifest["operational_write_capability"], "absent")
+            self.assertEqual(first_manifest["state"], "private_package_candidate")
+            self.assertEqual(first_manifest["publication_state_inferred"], False)
 
     def test_visible_boundary_and_no_remote_runtime_assets(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
