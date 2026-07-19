@@ -460,7 +460,7 @@ function renderBalance(mount) {
   const loop = ['MEASURE', 'LOCALIZE', 'PROPOSE', 'APPROVE', 'IMPLEMENT', 'VERIFY', 'RE-BASELINE'];
 
   mount.innerHTML = screenHead('01', 'ENERGY BALANCE', 'Where the energy goes.',
-    `<div class="meta">METERED + MODELED · BALANCE CLOSURE 98.2%<br>UPDATED CONTINUOUSLY FROM THE DATA PLANE</div>`) +
+    `<div class="meta">FICTIONAL FIXTURE + MODEL · ILLUSTRATIVE CLOSURE 98.2%<br>STATIC EMBEDDED SNAPSHOT · NO DATA-PLANE CONNECTION</div>`) +
   `<div class="kpi-grid c5" data-test="bal-kpis">` +
     kpis.map(k => `<div class="kpi"><div class="l">${k.l}</div><div class="v" style="color:${k.c}" data-test="bal-kpi-v">${k.v}<span class="u">${k.u}</span></div><div class="sub">${k.sub}</div></div>`).join('') +
   `</div>
@@ -800,7 +800,7 @@ function renderBenchmark(mount) {
           <span class="d" style="color:var(--red)">${e.d}</span>
         </div>`).join('')}
       </div>
-      <div class="enpi-key">ACTUAL · TARGET · GAP</div>
+      <div class="enpi-key">FICTIONAL SCENARIO · TARGET · GAP</div>
     </div>
   </div>
   <div class="panel carbon-panel" data-test="carbon-panel">
@@ -845,7 +845,7 @@ function renderReport(mount) {
     <div class="stamp">${R.stamp}</div>
     <div class="sec">1 · ENERGY PERFORMANCE INDICATORS</div>
     <div class="rpt-table">
-      <div class="rpt-cols rpt-head"><span>EnPI</span><span>BASELINE</span><span>ACTUAL</span><span>Δ</span></div>
+      <div class="rpt-cols rpt-head"><span>EnPI</span><span>BASELINE</span><span>SCENARIO</span><span>Δ</span></div>
       ${R.enpis.map(r => `<div class="rpt-cols rpt-row" data-test="rpt-enpi">
         <span>${esc(r.n)}</span>
         <span class="m">${r.b}</span>

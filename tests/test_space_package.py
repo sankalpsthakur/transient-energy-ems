@@ -49,6 +49,8 @@ class SpacePackageTests(unittest.TestCase):
         self.assertNotIn("endpoint reachable · auth accepted", app)
         self.assertIn("SIMULATED OK", app)
         self.assertIn("no endpoint or authentication was contacted", app)
+        self.assertNotIn("UPDATED CONTINUOUSLY FROM THE DATA PLANE", app)
+        self.assertIn("STATIC EMBEDDED SNAPSHOT · NO DATA-PLANE CONNECTION", app)
 
     def test_network_and_secret_gate_fails_closed(self) -> None:
         self.assertEqual(forbidden_runtime_hits("const local = true;"), [])
